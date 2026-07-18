@@ -33,12 +33,32 @@ lib/modules/shared/shoplive/
 
 Supporting changes:
 
-- `lib/core/constants/appconfig.dart` — `shopLiveAccessKey`, `shopLiveCampaignKey` (POC fallback values).
-- `lib/core/services/remote_config_service.dart` — `getShopLiveConfig()` reading RC key `shoplive_config`.
-- `lib/core/providers/get_providers.dart` — registers `ShopLiveProvider` app-wide and calls `loadLiveStatus()` once at startup.
-- `lib/modules/beneficiary/home/presentation/screens/beneficiary_home_screen.dart` — `LiveNowView()` placed after the story carousel.
-- `lib/l10n/app_en.arb` / `app_ar.arb` — `liveNowBadge`, `liveNowTitle`, `liveNowSubtitle`.
-- Analytics: `shoplive_banner_click` event (`FirebaseEventString.shopLiveBannerClick`).
+- **Config** — POC fallback keys (`accessKey`, `campaignKey`) in app constants:
+  ```dart
+  static const String shopLiveAccessKey   = '<ACCESS_KEY>';
+  static const String shopLiveCampaignKey = '<CAMPAIGN_KEY>';
+  ```
+- **Remote Config service** — reads the RC key that drives live info:
+  ```dart
+  Future<String> getShopLiveConfig() async => getString('shoplive_config');
+  ```
+- **Providers** — register `ShopLiveProvider` app-wide and load status once at startup:
+  ```dart
+  ChangeNotifierProvider(
+    create: (_) => ShopLiveProvider(shopLiveService, remoteConfigService)
+      ..loadLiveStatus(),
+  ),
+  ```
+- **Home screen** — drop the banner after the story carousel:
+  ```dart
+  const LiveNowView(),
+  ```
+- **Localization** — `liveNowBadge`, `liveNowTitle`, `liveNowSubtitle` (en + ar).
+- **Analytics** — `shoplive_banner_click` event:
+  ```dart
+  FirebaseEventString.shopLiveBannerClick
+      .log(parameters: {'campaign_key': campaignKey});
+  ```
 
 ## Flow
 
